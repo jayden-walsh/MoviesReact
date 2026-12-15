@@ -1,32 +1,19 @@
 export interface Catlogs {
-  id: number
+  catlogid: number
   title: string
+
 }
 
-export interface User {
-  name: string
-}
 
-export interface Review {
+
+
+export interface Movie{
   id: number
-  trailId: number
-  description: string
-  rating: number
-  isPublished: boolean
-  createdBy: string
-  createdDate: string // ISO 8601
-  user: User
-}
-
-export interface Movies{
-  id: number
+  catlogsId: number
   title: string
+  rating: string
   description: string
-  length: number // km
-  elevationGain: number // m
-  location: string
   imageUrl: string
-  createdDate: string // ISO 8601
-  catlogs: Catlogs
-  reviews?: Review[]
+ 
+
 }

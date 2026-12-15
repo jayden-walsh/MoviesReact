@@ -1,34 +1,35 @@
 import { useState, useEffect } from "react"
-import type {  } from "../types" // import type definitions
-import { Link } from "react-router/internal/react-server-client"
+import type { Movie } from "../types" // import type definitions
+import { Link } from "react-router" // or "react-router-dom" if you're on v6
 
 export default function Home() {
-  const [Movies, setMovies] = useState<Movies[] | null>(null) // useState variable to store the movies data from API
-  const apiUrl = "https://localhost:7083/api/movies" // API endpoint for movies
+  const [movies, setMovies] = useState<Movie[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+ const apiUrl = "https://localhost:7021/api/Movies"
 
-  // fetch movies from API
-  useEffect(() => {
-    fetch(apiUrl)
-      .then((response) => response.json())
-      .then((data: Movies[]) => setMovies(data))
+  useEffect(() => {//fetch data from the API
+    fetch(apiUrl)//error handling for the fetch request
+      .then((response) => {
+        if (!response.ok) throw new Error(`Request failed: ${response.status}`)
+        return response.json()
+      })
+      .then((data: Movie[]) => setMovies(data))//set the state of the movies to the data returned from the API
+      .catch((err) => setError(err.message))//catch any errors that occur during the fetch request
   }, [])
 
-  // note: the "div" in the loop below should be its own component and pass the movie data as props
+  if (error) return <p>Something went wrong: {error}</p>
+  if (!movies) return <p>Loading...</p>
 
-  if (!Movies) 
-    return <p>Loading...</p>
-  else
-    return (
-        <>        
-            <h1 className="text-4xl pb-4">Movies</h1>
-            {Movies.map((Movie) => (
-                <div key={Movie.id} className="mb-4">
-                    <h2 className="text-2xl pb-2">{Movie.title}</h2>
-                    <p>{Movie.description}</p>
-                    <p>Catlogs: {Movie.catlogs.title}</p>
-                    <p><Link to={`/Movies/${Movie.id}`} className="text-blue-500">View</Link></p>
-                </div>
-            ))}        
-        </>
+  return (
+    <>
+      <h1 className="text-4xl pb-4">Movies</h1>
+      {movies.map((movie) => (
+        <div key={movie.id} className="mb-4">
+          <h2 className="text-2xl pb-2">{movie.title}</h2>
+          <p>{movie.description}</p>
+          <p><img src={movie.imageUrl} alt={movie.title} className="w-64 h-auto" /></p>
+        </div>
+      ))}
+    </>
   )
 }

@@ -1,34 +1,32 @@
 import { useState, useEffect } from "react"
- import type { Movies } from "../types" // import type definitions
-// import { Link } from "react-router/internal/react-server-client"
+import { Link } from "react-router"
+import type { Movie  } from "./types"
 
 export default function Home() {
-  const [Movies, setMovies] = useState<Movies[] | null>(null) // useState variable to store the trails data from API
-  const apiUrl = "https://localhost:7083/api/Moviesapi" // API endpoint for trails
+  const [movies, setMovies] = useState<Movie[] | null>(null)
+  const apiUrl = "https://localhost:7021/api/Movies"
 
-  // fetch trails from API
   useEffect(() => {
     fetch(apiUrl)
       .then((response) => response.json())
-      .then((data: Movies[]) => setMovies(data))
+      .then((data: Movie[]) => setMovies(data))
   }, [])
 
-  // note: the "div" in the loop below should be its own component and pass the trail data as props
+  if (!movies) return <p>Loading...</p>
 
-  if (!Movies) 
-    return <p>Loading...</p>
-  else
-    return (
-        <>        
-            <h1 className="text-4xl pb-4">Movies</h1>
-            {Movies.map((Movie) => (
-                <div key={Movie.id} className="mb-4">
-                    <h2 className="text-2xl pb-2">{Movie.title}</h2>
-                    <p>{Movies.description}</p>
-                    <p>Category: {Movie.catlogs.title}</p>
-                    <p><Link to={`/Movies/${Movie.id}`} className="text-blue-500">View</Link></p>
-                </div>
-            ))}        
-        </>
+  return (
+    <>
+      <h1 className="text-4xl pb-4">Movies</h1>
+      {movies.map((movie) => (
+        <div key={movie.id} className="mb-4">
+          <h2 className="text-2xl pb-2">{movie.title}</h2>
+          <p>{movie.description}</p>
+          <p><img src={movie.imageUrl} alt={movie.title} className="w-64 h-auto" /></p>
+          <p>
+            <Link to={`/Movies/${movie.id}`} className="text-blue-500">View</Link>
+          </p>
+        </div>
+      ))}
+    </>
   )
 }
